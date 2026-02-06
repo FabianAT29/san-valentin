@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <title>¿Quieres ser mi San Valentín?</title>
+    <style>
+        * { box-sizing: border-box; } /* Evita problemas de tamaño */
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff930f 0%, #fff29e 100%);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(212, 110, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            z-index: 10;
+            border: 2px solid #ff930f;
+            position: relative;
+        }
+
+        h1 { color: #e65c00; font-size: clamp(1.5rem, 8vw, 2rem); margin-bottom: 10px; }
+        p { font-size: clamp(1rem, 5vw, 1.2rem); color: #5a3e2b; line-height: 1.4; }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap; /* Importante para móviles */
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            white-space: nowrap;
+        }
+
+        #yes {
+            background: #ff7b00;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 123, 0, 0.4);
+            z-index: 1000;
+            max-width: 100%; /* No se sale de la pantalla */
+        }
+
+        #no {
+            background: #acacac;
+            color: white;
+            position: fixed; 
+            z-index: 999;
+            transition: left 0.2s ease, top 0.2s ease;
+            touch-action: none; /* Evita zoom al intentar tocar en móvil */
+        }
+
+        .heart {
+            position: fixed;
+            top: -10vh;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        .final-screen {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            max-width: 90vw;
+            animation: pop 0.5s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1); }
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 5px solid #ff930f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="mainCard">
+    <h1>¡Hola Amor! 🧡</h1>
+    <p>Te dije que no te adelantaras...</p>
+    <p><strong>¿Quieres ser mi San Valentín ahora y siempre?</strong></p>
+    <p style="font-size: 0.9rem; margin-top: 10px;">De -'s 🧡 </p>
+
+    <div class="btn-container">
+        <button id="yes">¡SÍ! 👀</button>
+        <button id="no">No 🤨</button>
+    </div>
+</div>
+
+<script>
+    const noBtn = document.getElementById('no');
+    const yesBtn = document.getElementById('yes');
+    let yesScale = 1;
+
+    // Colocar botón NO inicialmente
+    function initNoButton() {
+        const rect = yesBtn.getBoundingClientRect();
+        noBtn.style.left = rect.left + 'px';
+        noBtn.style.top = (rect.bottom + 20) + 'px';
+    }
+    
+    window.onload = initNoButton;
+
+    const moveNo = () => {
+        // Cálculo dinámico del área visible para móviles
+        const padding = 20;
+        const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+        const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+        
+        const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+        noBtn.style.left = randomX + 'px';
+        noBtn.style.top = randomY + 'px';
+
+        // Crecimiento controlado del botón SÍ
+        if (yesScale < 5) { // Límite para que no rompa todo
+            yesScale += 0.2;
+            yesBtn.style.transform = `scale(${yesScale})`;
+        }
+        
+        const frases = ["¿Ehh?", "¡Noup!", "Casi jaja", "Frío frío", "Ni lo pienses 🧡"];
+        noBtn.innerText = frases[Math.floor(Math.random() * frases.length)];
+    };
+
+    noBtn.addEventListener('mouseenter', moveNo);
+    noBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault(); 
+        moveNo();
+    });
+
+    yesBtn.addEventListener('click', () => {
+        document.body.innerHTML = `
+            <div class="final-screen" style="text-align:center;">
+                <h1 style="color:#e65c00;">🎉 ¡SABÍA QUE DIRÍAS QUE SÍ! 🧡</h1>
+                <p>Eres la mejor, nos vemos ese día... 🦐🔥</p>
+                <img src="like.png" alt="Like">
+            </div>
+        `;
+        setInterval(() => createHeart(true), 100); 
+    });
+
+    function createHeart(isFinal = false) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        const orangeIcons = ['🧡', '🍊', '🔥', '✨', '🦐'];
+        heart.innerHTML = orangeIcons[Math.floor(Math.random() * orangeIcons.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        heart.style.fontSize = isFinal ? '40px' : (Math.random() * 15 + 20) + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+    }
+
+    setInterval(createHeart, 400);
+
+    // Ajustar posición si cambian el tamaño de la pantalla
+    window.onresize = initNoButton;
+</script>
+
+</body>
+</html>
